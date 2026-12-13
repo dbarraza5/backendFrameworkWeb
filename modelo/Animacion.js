@@ -270,6 +270,11 @@ const grupoFigurasSchema = new mongoose.Schema({
     // sombras proyectadas de un objeto (frontend ImprimirAnimacion.dibujarSombras):
     // [{luz, angulo, piso, largo, aplastar, opacidad, desenfoque, color}]
     sombra: {type: mongoose.Schema.Types.Mixed},
+    // 3D proyectado (frontend documento/planeacion_3d.md, Clases/Tres/): objeto {z}; camara
+    // {z, giro_x, giro_y, giro_z, fov, mira}. Solo se usa si la escena tiene escena.tres_d
+    tres_d: {type: mongoose.Schema.Types.Mixed},
+    // paralaje (profundidad; frontend GestionEvento._aplicarParalaje): {factor: 0..1, centro?: [x, y]}
+    paralaje: {type: mongoose.Schema.Types.Mixed},
     // Sonido (planeacion_sonido.md del frontend): {clips: [...], reacciones: {al_impactar,
     // al_soltarse, ...}} del objeto o efecto, y su marca "lleva" | "no_lleva"
     sonidos: {type: mongoose.Schema.Types.Mixed},
