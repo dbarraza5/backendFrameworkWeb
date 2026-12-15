@@ -7,6 +7,7 @@
 // src/Clases/Autoria/Compilador.js); esta API recibe el resultado compilado
 // ({nombre, grupos_figuras, eventos, escena}), lo valida y lo guarda.
 const express = require("express");
+const {validarCambios, conjunto} = require("../lib/validarCambios");
 const {normalizarNotas, conservarNotas} = require("../controller/Notas");
 const mongoose = require("mongoose");
 const {Eventos} = require("../modelo/Eventos");
@@ -207,7 +208,12 @@ router.put("/eventos/:id", async (req, res) => {
         for (const k of ["nombre", "grupos_figuras", "eventos", "escena"]) if (req.body[k] !== undefined) cambios[k] = req.body[k];
         // las notas del usuario (IA-6) no vienen en el formato simple: se conservan
         if (cambios.escena !== undefined) cambios.escena = conservarNotas(cambios.escena, actual.escena);
-        const doc = await Eventos.findOneAndUpdate({_id: actual._id}, cambios, {new: true, runValidators: true});
+        // validar de una vez y guardar sin runValidators (que con miles de figuras congelaba el servidor: lib/validarCambios.js)
+        // (el modelo de Eventos no tiene ganchos de actualizacion: se puede escribir directo lo ya validado)
+        const valido = await validarCambios(Eventos, cambios);
+        if (valido) await Eventos.collection.updateOne({_id: actual._id}, conjunto(valido, cambios));
+        else await Eventos.findOneAndUpdate({_id: actual._id}, cambios, {runValidators: true});
+        const doc = {_id: actual._id};
         // el dibujo de un asset creado por esta llave lleva el nombre en `descripcion` (asi lo encuentra "borrar")
         if (cambios.nombre && cambios.nombre !== actual.nombre) {
             await Animacion.updateMany({id_proyecto: req.id_proyecto, creado_por_llave: String(req.llave._id), descripcion: actual.nombre}, {descripcion: cambios.nombre});

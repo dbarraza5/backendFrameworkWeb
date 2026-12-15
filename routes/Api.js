@@ -1,6 +1,7 @@
 
 
 const mongoose = require("mongoose");
+const {validarCambios} = require("../lib/validarCambios");
 
 const express = require("express");
 const Proyecto = require("../modelo/Proyecto")
@@ -190,7 +191,7 @@ router_api.get("/animacion/id/:id_animacion", (req, res)=>{
 
 });
 
-router_api.put("/animacion/id/:id_animacion", ((req, res)=>{
+router_api.put("/animacion/id/:id_animacion", (async (req, res)=>{
     const id_animacion = req.params.id_animacion;
     const filter = { '_id': id_animacion };
     const update = {...req.body}
@@ -206,6 +207,9 @@ router_api.put("/animacion/id/:id_animacion", ((req, res)=>{
             return res.status(500).send({"error": 'No se permiten objetos con el mismo valor en el atributo nombre'})
         }
     }
+    // validar de una vez en vez de pieza por pieza (lib/validarCambios.js)
+    try { if (await validarCambios(Animacion, update)) opciones.runValidators = false; }
+    catch (error) { return res.status(500).send({"error": error.message}); }
 
     const doc =  Animacion.findOneAndUpdate(filter, update, opciones, function( error, result){
         if(error)
@@ -464,6 +468,9 @@ router_api.put("/evento/id/:id_evento", (async (req, res)=>{
     // if (new Set(nombres).size !== nombres.length) {
     //     return res.status(500).send({"error": 'No se permiten objetos con el mismo valor en el atributo nombre'})
     // }
+    // validar de una vez en vez de pieza por pieza (lib/validarCambios.js)
+    try { if (await validarCambios(Eventos, update)) opciones.runValidators = false; }
+    catch (error) { return res.status(500).send({"error": error.message}); }
 
     const doc =  Eventos.findOneAndUpdate(filter, update, opciones, function( error, result){
         if(error)
