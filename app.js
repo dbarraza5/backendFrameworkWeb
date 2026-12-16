@@ -16,7 +16,7 @@ app.use(express.static(path.join(__dirname, 'public')))
 const bodyParser = require("body-parser");
 // Limite del cuerpo: por defecto body-parser acepta 100 kB y un asset de ~500 figuras ya
 // no entraba. 15 MB queda por debajo del maximo de un documento de MongoDB (16 MB).
-const LIMITE_CUERPO = "15mb";
+const LIMITE_CUERPO = "50mb";   // la musica de un video largo en WAV (base64) pasa de 15 MB
 app.use(bodyParser.json({limit: LIMITE_CUERPO}));
 app.use(bodyParser.urlencoded({ extended: true, limit: LIMITE_CUERPO }));
 

@@ -82,7 +82,7 @@ router.get("/sonidos", async (req, res) => {
 });
 
 // Voces generadas en la computadora del usuario con Kokoro (frontend documento/planeacion_voces.md):
-// la herramienta herramientas/voces.mjs sube el WAV ya listo. Solo WAV (base64), hasta 5 MB.
+// la herramienta herramientas/voces.mjs sube el WAV ya listo (y autoria.mjs subir-sonido, la musica). Solo WAV (base64), hasta 40 MB.
 // Si ya hay un sonido con ese nombre: lo reemplaza solo si lo creo esta misma llave.
 //   POST /autoria/sonidos/voz {nombre, nota?, wav: "<base64>", duracion_ms, picos?: [0..1]}
 router.post("/sonidos/voz", async (req, res) => {
@@ -94,7 +94,8 @@ router.post("/sonidos/voz", async (req, res) => {
         if (datos.length < 44 || datos.toString("ascii", 0, 4) !== "RIFF" || datos.toString("ascii", 8, 12) !== "WAVE") {
             return res.status(400).json({ok: false, errores: ["wav debe ser un archivo WAV en base64"]});
         }
-        if (datos.length > 5 * 1024 * 1024) return res.status(400).json({ok: false, errores: ["la voz supera 5 MB"]});
+        // hasta 40 MB: tambien sube la musica y los efectos (autoria.mjs subir-sonido); 6 min de WAV mono 44,1 kHz son ~32 MB
+        if (datos.length > 40 * 1024 * 1024) return res.status(400).json({ok: false, errores: ["el sonido supera 40 MB"]});
         const llave = String(req.llave._id);
         let s = await Sonido.findOne({id_proyecto: req.id_proyecto, nombre});
         if (s && s.creado_por_llave !== llave) return res.status(409).json({ok: false, errores: [`ya existe "${nombre}" y no lo creo esta llave`]});
