@@ -231,6 +231,8 @@ const grupoFigurasSchema = new mongoose.Schema({
         rotacion: {type: Number},
         escala_x: {type: Number},
         escala_y: {type: Number},
+        sesgo_x: {type: Number},
+        sesgo_y: {type: Number},
         ancla_x: {type: Number},
         ancla_y: {type: Number},
     },
@@ -245,7 +247,9 @@ const grupoFigurasSchema = new mongoose.Schema({
     // continuar (vacio = quedarse en la ultima)
     claves_bucle: {type: String},
     // Fase 8: camara (solo el grupo camara), orden por profundidad de sus hijos y plano
-    camara: {ancho: {type: Number}, alto: {type: Number}, zoom: {type: Number}},
+    // Fase 3: camara.sigue ({objeto, suavizado?, desplazar?, limites?}) y grupo.recortar (mascara de recorte)
+    camara: {ancho: {type: Number}, alto: {type: Number}, zoom: {type: Number}, sigue: {type: mongoose.Schema.Types.Mixed}},
+    recortar: {type: Boolean},
     orden_profundidad: {type: Boolean},
     plano: {type: Number},
     // Fase 9: efecto (grupo con clase "efecto": {tipo, ...parametros}) y reaccion
