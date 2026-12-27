@@ -269,6 +269,35 @@ const grupoFigurasSchema = new mongoose.Schema({
     // movimiento secundario (frontend Clases/EditorEvento/Inercia.js):
     // {rigidez, amortiguacion, fuerza, limite, punta}
     inercia: {type: mongoose.Schema.Types.Mixed},
+    // agarre: la mano que sostiene el objeto cambia con el tiempo (frontend Clases/EditorEvento/Agarre.js):
+    // [{t, de: "<grupo>" | null, en?: [dx, dy]}], mas agarre_gira y agarre_mezcla (ms)
+    agarre: {type: mongoose.Schema.Types.Mixed},
+    agarre_gira: {type: Boolean},
+    agarre_mezcla: {type: Number},
+    // pivote propio de un objeto de escena (frontend, fase B de mejoras v2): sus pies [x, y] cuando
+    // transformacion.ancla es el pivote y no los pies
+    pies: {type: [Number], default: undefined},
+    // fase C de mejoras v2 (frontend Clases/EditorEvento/Organico.js): movimiento procedural de una parte
+    // (oscilar, ruido, parpadeo), lo que hace en cada expresion, cinta (banda entre articulaciones) y,
+    // en un objeto, su linea de expresiones y su mirada
+    oscilar: {type: mongoose.Schema.Types.Mixed},
+    ruido: {type: mongoose.Schema.Types.Mixed},
+    parpadeo: {type: mongoose.Schema.Types.Mixed},
+    expresiones: {type: mongoose.Schema.Types.Mixed},
+    cinta: {type: mongoose.Schema.Types.Mixed},
+    expresion: {type: mongoose.Schema.Types.Mixed},
+    mirar_a: {type: mongoose.Schema.Types.Mixed},
+    mirar_ojos: {type: mongoose.Schema.Types.Mixed},
+    mirar_mezcla: {type: Number},
+    // fase E1 de mejoras v2 (frontend Clases/EditorEvento/Ambiente.js): destellos de relampago (opacidad),
+    // clima (lluvia, nieve, polvo: figuras que el motor rehace) y distancia al plano de foco (camara.foco)
+    relampago: {type: mongoose.Schema.Types.Mixed},
+    clima: {type: mongoose.Schema.Types.Mixed},
+    distancia: {type: Number},
+    // fase E2 de mejoras v2: gestos (principios de animacion, Organico.js) y estela (copias atrasadas, Autoria/Estela.js)
+    gestos: {type: mongoose.Schema.Types.Mixed},
+    estela: {type: mongoose.Schema.Types.Mixed},
+    estela_de: {type: String},
     // objeto colgado que sigue la posicion de su padre pero no su giro (frontend: escena girar: false)
     sin_giro: {type: Boolean},
     // sombras proyectadas de un objeto (frontend ImprimirAnimacion.dibujarSombras):
@@ -327,7 +356,12 @@ const grupoFigurasSchema = new mongoose.Schema({
             },
             elementos: [],
             // relleno degradado opcional {tipo: lineal|radial, de, a | centro, radio, colores}
-            degradado: {type: mongoose.Schema.Types.Mixed}
+            degradado: {type: mongoose.Schema.Types.Mixed},
+            // fase B de mejoras v2 (frontend ImprimirAnimacion.pintarGrupoAnimacion):
+            // huecos: los contornos van en un solo trazo con relleno par-impar (los de adentro son huecos)
+            huecos: {type: Boolean},
+            // suave: el contorno se dibuja curvo por los puntos medios de sus lados
+            suave: {type: Boolean}
         }
     ]
 });
